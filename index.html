@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RGB Color Picker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .color-display {
+            width: 100%;
+            height: 150px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.1s ease;
+            border: 3px solid #ddd;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .color-label {
+            font-weight: bold;
+            width: 50px;
+            font-size: 16px;
+        }
+
+        .red {
+            color: #ff4444;
+        }
+
+        .green {
+            color: #44ff44;
+        }
+
+        .blue {
+            color: #4444ff;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 5px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        /* Custom slider styling for Chrome/Edge */
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: 3px solid #333;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Custom slider styling for Firefox */
+        input[type="range"]::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: 3px solid #333;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        #redSlider {
+            background: linear-gradient(to right, rgb(0, 0, 0), rgb(255, 0, 0));
+        }
+
+        #greenSlider {
+            background: linear-gradient(to right, rgb(0, 0, 0), rgb(0, 255, 0));
+        }
+
+        #blueSlider {
+            background: linear-gradient(to right, rgb(0, 0, 0), rgb(0, 0, 255));
+        }
+
+        .value-display {
+            width: 60px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .info-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #666;
+        }
+
+        .info-value {
+            color: #333;
+            font-family: 'Courier New', monospace;
+        }
+
+        .copy-btn {
+            width: 100%;
+            padding: 10px;
+            margin-top: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #764ba2;
+        }
+
+        .copy-btn:active {
+            transform: scale(0.98);
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: #ff5252;
+        }
+
+        .copy-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #44ff44;
+            color: #333;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            animation: slideIn 0.3s ease, slideOut 0.3s ease 2.7s;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 RGB Color Picker</h1>
+
+        <div class="color-display" id="colorDisplay"></div>
+
+        <div class="controls">
+            <div class="slider-group">
+                <label class="color-label red">Red</label>
+                <input type="range" id="redSlider" min="0" max="255" value="100">
+                <span class="value-display" id="redValue">100</span>
+            </div>
+
+            <div class="slider-group">
+                <label class="color-label green">Green</label>
+                <input type="range" id="greenSlider" min="0" max="255" value="100">
+                <span class="value-display" id="greenValue">100</span>
+            </div>
+
+            <div class="slider-group">
+                <label class="color-label blue">Blue</label>
+                <input type="range" id="blueSlider" min="0" max="255" value="100">
+                <span class="value-display" id="blueValue">100</span>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-row">
+                <span class="info-label">RGB:</span>
+                <span class="info-value" id="rgbValue">rgb(100, 100, 100)</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">HEX:</span>
+                <span class="info-value" id="hexValue">#646464</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">HSL:</span>
+                <span class="info-value" id="hslValue">hsl(0, 0%, 39%)</span>
+            </div>
+            <button class="copy-btn" onclick="copyToClipboard()">Copy HEX to Clipboard</button>
+        </div>
+
+        <button class="reset-btn" onclick="resetColors()">Reset to Default</button>
+    </div>
+
+    <script>
+        const redSlider = document.getElementById('redSlider');
+        const greenSlider = document.getElementById('greenSlider');
+        const blueSlider = document.getElementById('blueSlider');
+
+        const redValue = document.getElementById('redValue');
+        const greenValue = document.getElementById('greenValue');
+        const blueValue = document.getElementById('blueValue');
+
+        const colorDisplay = document.getElementById('colorDisplay');
+        const rgbValue = document.getElementById('rgbValue');
+        const hexValue = document.getElementById('hexValue');
+        const hslValue = document.getElementById('hslValue');
+
+        function updateColor() {
+            const r = parseInt(redSlider.value);
+            const g = parseInt(greenSlider.value);
+            const b = parseInt(blueSlider.value);
+
+            // Update display values
+            redValue.textContent = r;
+            greenValue.textContent = g;
+            blueValue.textContent = b;
+
+            // Update color display
+            const rgbColor = `rgb(${r}, ${g}, ${b})`;
+            colorDisplay.style.backgroundColor = rgbColor;
+            rgbValue.textContent = rgbColor;
+
+            // Update HEX value
+            const hexColor = rgbToHex(r, g, b);
+            hexValue.textContent = hexColor;
+
+            // Update HSL value
+            const hslColor = rgbToHsl(r, g, b);
+            hslValue.textContent = hslColor;
+        }
+
+        function rgbToHex(r, g, b) {
+            const toHex = (n) => {
+                const hex = n.toString(16);
+                return hex.length === 1 ? '0' + hex : hex;
+            };
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255;
+            g /= 255;
+            b /= 255;
+
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+
+                switch (max) {
+                    case r:
+                        h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+                        break;
+                    case g:
+                        h = ((b - r) / d + 2) / 6;
+                        break;
+                    case b:
+                        h = ((r - g) / d + 4) / 6;
+                        break;
+                }
+            }
+
+            h = Math.round(h * 360);
+            s = Math.round(s * 100);
+            l = Math.round(l * 100);
+
+            return `hsl(${h}, ${s}%, ${l}%)`;
+        }
+
+        function copyToClipboard() {
+            const hex = hexValue.textContent;
+            navigator.clipboard.writeText(hex).then(() => {
+                showNotification(`Copied ${hex} to clipboard!`);
+            });
+        }
+
+        function resetColors() {
+            redSlider.value = 100;
+            greenSlider.value = 100;
+            blueSlider.value = 100;
+            updateColor();
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'copy-notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Add event listeners
+        redSlider.addEventListener('input', updateColor);
+        greenSlider.addEventListener('input', updateColor);
+        blueSlider.addEventListener('input', updateColor);
+
+        // Initial color update
+        updateColor();
+    </script>
+</body>
+</html>
